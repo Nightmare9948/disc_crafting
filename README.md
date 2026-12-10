@@ -47,7 +47,7 @@
 
 ## 从源码构建
 
-需要 **JDK 25**（工程自带 Gradle wrapper，首次构建会下载 Gradle 9.1.0）。
+需要 **JDK 25**（工程自带 Gradle wrapper，首次构建会自动下载 Gradle 9.5.0）。
 
 ```bash
 # Windows
