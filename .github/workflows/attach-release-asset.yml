@@ -1,0 +1,38 @@
+name: Attach jar to release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        required: true
+        default: 'v1.1.0.5-fabric-26.2'
+      asset_url:
+        description: 'URL of the jar to attach'
+        required: true
+        default: 'https://raw.githubusercontent.com/Nightmare9948/disc_crafting/dist/disc_crafting-1.1.0.5-fabric-26.2.jar'
+      asset_name:
+        description: 'Asset filename'
+        required: true
+        default: 'disc_crafting-1.1.0.5-fabric-26.2.jar'
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download jar
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 \
+            -o "${{ inputs.asset_name }}" "${{ inputs.asset_url }}"
+          ls -l "${{ inputs.asset_name }}"
+          sha256sum "${{ inputs.asset_name }}"
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ inputs.tag }}" "${{ inputs.asset_name }}" --clobber --repo "${GITHUB_REPOSITORY}"
